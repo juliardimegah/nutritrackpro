@@ -1,0 +1,38 @@
+--- src/ai/flows/analyze-food-intake.ts
++++ src/ai/flows/analyze-food-intake.ts
+@@ -10,6 +10,7 @@
+
+ import {ai} from '@/ai/genkit';
+ import {z} from 'genkit';
++import { verifyIdToken } from '@/lib/auth/verify-token';
+
+ const AnalyzeFoodInputSchema = z.object({
+   description: z
+@@ -41,8 +42,6 @@
+ });
+ export type AnalyzedFoodOutput = z.infer<typeof AnalyzedFoodOutputSchema>;
+
+-import { verifyIdToken } from '@/lib/auth/verify-token';
+-
+ export async function analyzeFoodIntake(
+   input: AnalyzeFoodInput,
+   idToken: string
+--- src/ai/flows/suggest-custom-meal-plans.ts
++++ src/ai/flows/suggest-custom-meal-plans.ts
+@@ -9,6 +9,7 @@
+
+ import {ai} from '@/ai/genkit';
+ import {z} from 'genkit';
++import { verifyIdToken } from '@/lib/auth/verify-token';
+
+ const SuggestCustomMealPlansInputSchema = z.object({
+   age: z.number().describe('The age of the user in years.'),
+@@ -34,8 +35,6 @@
+ });
+ export type SuggestCustomMealPlansOutput = z.infer<typeof SuggestCustomMealPlansOutputSchema>;
+
+-import { verifyIdToken } from '@/lib/auth/verify-token';
+-
+ export async function suggestCustomMealPlans(
+   input: SuggestCustomMealPlansInput,
+   idToken: string
