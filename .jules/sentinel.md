@@ -1,4 +1,4 @@
-## 2025-05-18 - [Fix Hardcoded Firebase Credentials]
-**Vulnerability:** Firebase credentials were hardcoded in `src/firebase/config.ts`.
-**Learning:** In this Next.js app, relying on silent failures or implicit typing for configuration allows misconfigured deployments to succeed but fail confusingly at runtime. Explicit runtime checking for config ensures errors are caught immediately when credentials are missing.
-**Prevention:** Use environment variables for all secrets, and add explicit validation checks (`throw new Error(...)`) in configuration files to verify that essential keys are present at startup/initialization.
+## 2024-05-30 - [Information Exposure] Prevent leaking raw error details in user-facing toasts
+**Vulnerability:** The application was exposing `error.message` directly to the user during registration failure, which could potentially leak sensitive information about the backend or cause confusion with un-localized, technical errors (CWE-200).
+**Learning:** Always validate error messages and use predefined mappings rather than exposing the raw `Error` object to the UI, especially for authentication flows that might include stack traces or Firebase API implementation details in the message field.
+**Prevention:** Always map error codes or known patterns to a localized and general error dictionary rather than using `error.message`.
