@@ -34,9 +34,13 @@ const SuggestCustomMealPlansOutputSchema = z.object({
 });
 export type SuggestCustomMealPlansOutput = z.infer<typeof SuggestCustomMealPlansOutputSchema>;
 
+import { verifyIdToken } from '@/lib/auth/verify-token';
+
 export async function suggestCustomMealPlans(
+  idToken: string,
   input: SuggestCustomMealPlansInput
 ): Promise<SuggestCustomMealPlansOutput> {
+  await verifyIdToken(idToken);
   return suggestCustomMealPlansFlow(input);
 }
 
