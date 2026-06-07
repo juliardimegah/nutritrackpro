@@ -43,6 +43,8 @@ export const id = {
   'register.toast.success_title': 'Pendaftaran berhasil!',
   'register.toast.success_description': 'Mengarahkan Anda untuk melengkapi profil Anda.',
   'register.toast.fail_title': 'Pendaftaran Gagal',
+  'register.toast.email_in_use_description': 'Email ini sudah terdaftar. Silakan masuk sebagai gantinya.',
+  'register.toast.unexpected_error_description': 'Terjadi kesalahan tak terduga selama pendaftaran. Silakan coba lagi nanti.',
 
   // Home Page
   'home.loading': 'Memuat dasbor Anda...',
