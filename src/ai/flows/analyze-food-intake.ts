@@ -41,9 +41,14 @@ const AnalyzedFoodOutputSchema = z.object({
 });
 export type AnalyzedFoodOutput = z.infer<typeof AnalyzedFoodOutputSchema>;
 
+import { verifyToken } from '@/lib/auth/verify-token';
+
 export async function analyzeFoodIntake(
-  input: AnalyzeFoodInput
+  input: AnalyzeFoodInput,
+  idToken?: string
 ): Promise<AnalyzedFoodOutput> {
+  if (!idToken) throw new Error('Unauthorized: Missing ID token');
+  await verifyToken(idToken);
   return analyzeFoodIntakeFlow(input);
 }
 
