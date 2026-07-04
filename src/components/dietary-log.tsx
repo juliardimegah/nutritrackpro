@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useAuth } from "@/firebase";
 import {
   Card,
   CardContent,
@@ -143,6 +144,7 @@ function AddFoodDialog({
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
+  const auth = useAuth();
   const [open, setOpen] = React.useState(false);
   const [description, setDescription] = React.useState("");
   const [servingSize, setServingSize] = React.useState("");
@@ -167,10 +169,16 @@ function AddFoodDialog({
     }
     setLoading(true);
     try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        throw new Error("User not authenticated");
+      }
+      const idToken = await currentUser.getIdToken();
+
       const result: AnalyzedFoodOutput = await analyzeFoodIntake({ 
         description,
         servingSize: servingSize.trim() ? servingSize.trim() : undefined,
-      });
+      }, idToken);
 
       const newFoodItem: FoodItem = {
         id: Date.now().toString(), // this id will not be used, firestore generates one
