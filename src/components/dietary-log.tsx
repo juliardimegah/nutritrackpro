@@ -29,6 +29,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { PlusCircle, Trash2, Loader } from "lucide-react";
 import type { DailyLog, FoodItem, MealType } from "@/lib/types";
+import { useAuth } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { analyzeFoodIntake } from "@/ai/flows/analyze-food-intake";
@@ -148,6 +149,7 @@ function AddFoodDialog({
   const [servingSize, setServingSize] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const { toast } = useToast();
+  const auth = useAuth();
 
   const mealTypeTranslations: Record<MealType, string> = {
     breakfast: t('log.tab.breakfast'),
@@ -167,10 +169,13 @@ function AddFoodDialog({
     }
     setLoading(true);
     try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) throw new Error("User not authenticated");
+
       const result: AnalyzedFoodOutput = await analyzeFoodIntake({ 
         description,
         servingSize: servingSize.trim() ? servingSize.trim() : undefined,
-      });
+      }, idToken);
 
       const newFoodItem: FoodItem = {
         id: Date.now().toString(), // this id will not be used, firestore generates one
