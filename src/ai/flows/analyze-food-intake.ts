@@ -9,6 +9,8 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { verifyToken } from '@/lib/auth/verify-token';
+
 
 const AnalyzeFoodInputSchema = z.object({
   description: z
@@ -42,8 +44,13 @@ const AnalyzedFoodOutputSchema = z.object({
 export type AnalyzedFoodOutput = z.infer<typeof AnalyzedFoodOutputSchema>;
 
 export async function analyzeFoodIntake(
-  input: AnalyzeFoodInput
+  input: AnalyzeFoodInput,
+  idToken: string
 ): Promise<AnalyzedFoodOutput> {
+  const userId = await verifyToken(idToken);
+  if (!userId) {
+    throw new Error('Unauthorized');
+  }
   return analyzeFoodIntakeFlow(input);
 }
 
