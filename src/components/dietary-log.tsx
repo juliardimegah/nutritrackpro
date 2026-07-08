@@ -34,6 +34,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { analyzeFoodIntake } from "@/ai/flows/analyze-food-intake";
 import type { AnalyzedFoodOutput } from "@/ai/flows/analyze-food-intake";
 import { useTranslation } from "@/i18n/context";
+import { useAuth } from "@/firebase";
 
 interface DietaryLogProps {
   log: DailyLog;
@@ -148,6 +149,7 @@ function AddFoodDialog({
   const [servingSize, setServingSize] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const { toast } = useToast();
+  const auth = useAuth();
 
   const mealTypeTranslations: Record<MealType, string> = {
     breakfast: t('log.tab.breakfast'),
@@ -167,10 +169,21 @@ function AddFoodDialog({
     }
     setLoading(true);
     try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) {
+        toast({
+          variant: "destructive",
+          title: t('log.toast.fail_title'),
+          description: "Authentication token missing. Please log in.",
+        });
+        setLoading(false);
+        return;
+      }
+
       const result: AnalyzedFoodOutput = await analyzeFoodIntake({ 
         description,
         servingSize: servingSize.trim() ? servingSize.trim() : undefined,
-      });
+      }, idToken);
 
       const newFoodItem: FoodItem = {
         id: Date.now().toString(), // this id will not be used, firestore generates one
